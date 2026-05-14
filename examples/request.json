@@ -1,0 +1,6 @@
+{
+  "topic": "fastapi jobs",
+  "days": 30,
+  "limit_per_source": 5,
+  "sources": ["hackernews", "github", "reddit"]
+}

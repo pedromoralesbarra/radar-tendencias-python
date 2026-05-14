@@ -1,0 +1,2 @@
+"""Trend radar package."""
+
