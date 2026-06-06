@@ -167,8 +167,23 @@ RADAR_DB_PATH=data/radar.db
 RADAR_REPORTS_DIR=reports
 RADAR_TIMEOUT_SECONDS=12
 RADAR_USER_AGENT=radar-tendencias-python/1.0
+RADAR_API_KEY=
 GITHUB_TOKEN=
 ```
+
+Para proteger los endpoints que crean o leen investigaciones, define una API key:
+
+```powershell
+$env:RADAR_API_KEY="cambia-este-valor"
+```
+
+Luego envia la cabecera en cada solicitud protegida:
+
+```text
+X-API-Key: cambia-este-valor
+```
+
+Si `RADAR_API_KEY` no esta definida, la API funciona sin autenticacion para uso local.
 
 ## Datos generados
 
@@ -186,12 +201,18 @@ reports/
 
 Ambas carpetas estan ignoradas por Git para no subir datos temporales.
 
+## Seguridad
+
+- Los datos locales en `data/`, reportes en `reports/`, `.env` y bases SQLite estan ignorados por Git.
+- GitHub Actions ejecuta pruebas y auditoria de dependencias con `pip-audit`.
+- Dependabot revisa dependencias Python y acciones de GitHub cada semana.
+- No expongas esta API en internet sin definir `RADAR_API_KEY`.
+
 ## Proximas mejoras
 
 - Agregar resumen con LLM opcional.
 - Exportar reportes a HTML.
 - Agregar jobs en background.
 - Agregar cache por fuente.
-- Agregar autenticacion.
 - Crear dashboard con Streamlit.
 - Dockerizar la aplicacion.

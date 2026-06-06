@@ -70,3 +70,21 @@ def test_create_research_and_get_report(client: TestClient) -> None:
 
     assert report_response.status_code == 200
     assert "# Fake report" in report_response.text
+
+
+def test_api_key_protects_private_endpoints(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("RADAR_API_KEY", "test-secret")
+
+    response = client.get("/runs")
+    assert response.status_code == 401
+
+    authorized_response = client.get(
+        "/runs",
+        headers={"X-API-Key": "test-secret"},
+    )
+    assert authorized_response.status_code == 200
+
+    health_response = client.get("/health")
+    assert health_response.status_code == 200

@@ -8,6 +8,7 @@ from app.database import get_db, init_db
 from app.repository import RunNotFoundError, get_report, get_run, list_runs, save_run
 from app.researcher import run_research
 from app.schemas import ReportResponse, ResearchRequest, ResearchRun, SourceName, StoredRun
+from app.security import require_api_key
 from app.sources import SOURCE_REGISTRY
 
 
@@ -52,6 +53,7 @@ def available_sources() -> list[str]:
     response_model=ResearchRun,
     status_code=status.HTTP_201_CREATED,
     tags=["research"],
+    dependencies=[Depends(require_api_key)],
 )
 async def create_research(
     request: ResearchRequest,
@@ -62,12 +64,22 @@ async def create_research(
     return run
 
 
-@app.get("/runs", response_model=list[StoredRun], tags=["runs"])
+@app.get(
+    "/runs",
+    response_model=list[StoredRun],
+    tags=["runs"],
+    dependencies=[Depends(require_api_key)],
+)
 def read_runs(db: Connection = Depends(get_db)) -> list[StoredRun]:
     return list_runs(db)
 
 
-@app.get("/runs/{run_id}", response_model=ResearchRun, tags=["runs"])
+@app.get(
+    "/runs/{run_id}",
+    response_model=ResearchRun,
+    tags=["runs"],
+    dependencies=[Depends(require_api_key)],
+)
 def read_run(run_id: str, db: Connection = Depends(get_db)) -> ResearchRun:
     try:
         return get_run(db, run_id)
@@ -78,7 +90,12 @@ def read_run(run_id: str, db: Connection = Depends(get_db)) -> ResearchRun:
         ) from error
 
 
-@app.get("/runs/{run_id}/report", response_model=ReportResponse, tags=["runs"])
+@app.get(
+    "/runs/{run_id}/report",
+    response_model=ReportResponse,
+    tags=["runs"],
+    dependencies=[Depends(require_api_key)],
+)
 def read_report(run_id: str, db: Connection = Depends(get_db)) -> ReportResponse:
     try:
         markdown = get_report(db, run_id)
@@ -95,6 +112,7 @@ def read_report(run_id: str, db: Connection = Depends(get_db)) -> ReportResponse
     "/runs/{run_id}/report.md",
     response_class=PlainTextResponse,
     tags=["runs"],
+    dependencies=[Depends(require_api_key)],
 )
 def read_report_markdown(run_id: str, db: Connection = Depends(get_db)) -> str:
     try:
